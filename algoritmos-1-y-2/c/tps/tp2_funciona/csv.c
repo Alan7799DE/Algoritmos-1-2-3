@@ -1,0 +1,39 @@
+#define _POSIX_C_SOURCE 200809L //getline
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "csv.h"
+#include "mensajes.h"
+#define SEPARADOR ','
+
+static void eliminar_fin_linea(char* linea) {
+	size_t len = strlen(linea);
+	if (linea[len - 1] == '\n') {
+		linea[len - 1] = '\0';
+	}
+}
+
+lista_t* csv_crear_estructura(const char* ruta_csv) {
+	FILE* archivo = fopen(ruta_csv, "r");
+	if (!archivo) {
+		printf(ENOENT_ARCHIVO,ruta_csv);
+		return NULL;
+	}
+	
+	lista_t* lista = lista_crear();
+	if (!lista) {
+		fclose(archivo);
+		return NULL;
+	}
+
+	char* linea = NULL;
+	size_t c = 0;
+	while (getline(&linea, &c, archivo) > 0) {
+		eliminar_fin_linea(linea);
+		char** campos = split(linea, SEPARADOR);
+		lista_insertar_ultimo(lista, campos);
+	}
+	free(linea);
+	fclose(archivo);
+	return lista;
+}
